@@ -1,0 +1,46 @@
+/* Private team portal theme (/team/*). Gradients are allowed here and in the client portal only. */
+.tp { --tp-bg:#0B1030; --tp-side:#0A0E27; --tp-card:#141A45; --tp-line:rgba(255,255,255,.08); --tp-text:#EAF0FF; --tp-mute:#98A2D0; --tp-blue:#3B82F6; --tp-purple:#7C3AED; --tp-pink:#EC4899; --tp-orange:#F59E0B; --tp-ok:#34D399; --tp-bad:#F87171;
+  background: radial-gradient(1200px 600px at 80% -10%, rgba(124,58,237,.25), transparent 60%), radial-gradient(900px 500px at -10% 110%, rgba(59,130,246,.2), transparent 60%), var(--tp-bg);
+  color: var(--tp-text); min-height:100vh; font-size:.9rem; }
+.tp * { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+.tp a { color: inherit; }
+.tp .tp-card { background: linear-gradient(160deg, rgba(30,38,92,.75), rgba(20,26,69,.75)); border:1px solid var(--tp-line); border-radius:22px; backdrop-filter: blur(14px); box-shadow: 0 18px 40px -22px rgba(0,0,0,.7); min-width:0; }
+.tp .tp-glass { background: rgba(255,255,255,.05); border:1px solid var(--tp-line); border-radius:16px; backdrop-filter: blur(10px); }
+.tp .tp-banner { background: linear-gradient(120deg, #4F46E5 0%, #7C3AED 55%, #C026D3 100%); border-radius:24px; box-shadow: 0 24px 50px -24px rgba(124,58,237,.8); }
+.tp .kpi { border-radius:22px; padding:1.1rem 1.25rem; color:#fff; position:relative; overflow:hidden; box-shadow:0 18px 34px -18px rgba(0,0,0,.6); }
+.tp .kpi::after { content:''; position:absolute; right:-30px; top:-30px; width:120px; height:120px; border-radius:50%; background: rgba(255,255,255,.14); }
+.tp .kpi-pink { background: linear-gradient(135deg, #F472B6, #DB2777); }
+.tp .kpi-purple { background: linear-gradient(135deg, #A78BFA, #6D28D9); }
+.tp .kpi-blue { background: linear-gradient(135deg, #60A5FA, #1D4ED8); }
+.tp .kpi-orange { background: linear-gradient(135deg, #FBBF24, #EA580C); }
+.tp .kpi-teal { background: linear-gradient(135deg, #2DD4BF, #0F766E); }
+.tp .tp-btn { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:40px; padding:.5rem 1.1rem; border-radius:999px; font-weight:600; font-size:.85rem; color:#fff; background: linear-gradient(135deg, #3B82F6, #7C3AED); border:0; cursor:pointer; transition: transform .15s ease, filter .15s ease; }
+.tp .tp-btn:hover { filter:brightness(1.1); } .tp .tp-btn:active { transform:scale(.97); } .tp .tp-btn:disabled { opacity:.5; cursor:not-allowed; }
+.tp .tp-btn-ghost { background: rgba(255,255,255,.06); border:1px solid var(--tp-line); }
+.tp .tp-btn-danger { background: linear-gradient(135deg, #F43F5E, #BE123C); }
+.tp input, .tp select, .tp textarea { background: rgba(255,255,255,.06); color: var(--tp-text); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:.6rem .85rem; width:100%; font-size:.9rem; min-width:0; }
+.tp input::placeholder, .tp textarea::placeholder { color: rgba(152,162,208,.7); }
+.tp select option { color:#111; }
+.tp input:focus, .tp select:focus, .tp textarea:focus { outline:2px solid #60A5FA; outline-offset:1px; }
+.tp input[type=checkbox], .tp input[type=radio] { width:auto; }
+.tp label.tp-l { display:block; font-size:.75rem; color: var(--tp-mute); margin-bottom:.3rem; }
+.tp .tp-err { color:#FCA5A5; font-size:.78rem; margin-top:.25rem; }
+.tp .tp-pill { display:inline-flex; align-items:center; padding:.12rem .6rem; border-radius:999px; font-size:.72rem; font-weight:600; border:1px solid transparent; white-space:nowrap; }
+.tp .pill-Pending { background:rgba(148,163,184,.18); color:#CBD5E1; } .tp .pill-Accepted { background:rgba(96,165,250,.18); color:#93C5FD; }
+.tp .pill-Ongoing { background:rgba(167,139,250,.2); color:#C4B5FD; } .tp .pill-Under { background:rgba(251,191,36,.18); color:#FCD34D; }
+.tp .pill-Revision { background:rgba(248,113,113,.18); color:#FCA5A5; } .tp .pill-Completed { background:rgba(52,211,153,.18); color:#6EE7B7; }
+.tp .pill-Urgent { background:rgba(248,113,113,.2); color:#FCA5A5; } .tp .pill-High { background:rgba(251,146,60,.2); color:#FDBA74; } .tp .pill-Medium { background:rgba(96,165,250,.18); color:#93C5FD; } .tp .pill-Low { background:rgba(148,163,184,.18); color:#CBD5E1; }
+.tp .tp-side { background: linear-gradient(180deg, #0A0E27, #0E1340); border-right:1px solid var(--tp-line); transition: width .2s ease; }
+.tp .tp-nav a, .tp .tp-nav button.nav { display:flex; align-items:center; gap:.75rem; padding:.65rem .85rem; border-radius:14px; color: var(--tp-mute); font-weight:500; transition: background .15s, color .15s; width:100%; text-align:left; }
+.tp .tp-nav a:hover { background: rgba(255,255,255,.06); color:#fff; }
+.tp .tp-nav a.on { background: linear-gradient(135deg, rgba(59,130,246,.35), rgba(124,58,237,.45)); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.tp .tp-bar { height:8px; background: rgba(255,255,255,.1); border-radius:99px; overflow:hidden; } .tp .tp-bar > i { display:block; height:100%; border-radius:99px; background: linear-gradient(90deg, #60A5FA, #A78BFA); }
+.tp .tp-skel { background: linear-gradient(90deg, rgba(255,255,255,.05) 25%, rgba(255,255,255,.12) 50%, rgba(255,255,255,.05) 75%); background-size:200% 100%; animation: tpskel 1.3s linear infinite; border-radius:14px; }
+@keyframes tpskel { to { background-position:-200% 0; } }
+.tp table.tp-t { width:100%; border-collapse:collapse; } .tp .tp-t th { text-align:left; font-size:.72rem; color:var(--tp-mute); font-weight:600; padding:.5rem .6rem; } .tp .tp-t td { padding:.65rem .6rem; border-top:1px solid var(--tp-line); }
+.tp .tp-overlay { position:fixed; inset:0; background:rgba(3,6,25,.7); z-index:60; display:flex; align-items:center; justify-content:center; padding:1rem; }
+.tp .tp-pop { position:absolute; right:0; top:calc(100% + 8px); width:min(360px, 92vw); z-index:50; background:#10163F; border:1px solid var(--tp-line); border-radius:18px; box-shadow:0 24px 50px -20px #000; }
+.tp :focus-visible { outline:2px solid #93C5FD; outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { .tp .tp-btn, .tp .tp-side { transition:none; } .tp .tp-skel { animation:none; } }
+.tp .tp-bubble { background: rgba(255,255,255,.08); } .tp .tp-bubble[data-mine='1'] { background: linear-gradient(135deg, #3B82F6, #7C3AED); }
+.tp .tp-avatar { background: linear-gradient(135deg, #3B82F6, #7C3AED); }

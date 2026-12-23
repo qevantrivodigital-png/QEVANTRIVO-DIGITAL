@@ -1,0 +1,20 @@
+import { z } from 'zod';
+import { fail, json } from '@/lib/api';
+import { member } from '@/lib/team-api';
+import { one, query } from '@/lib/db';
+import { hashPassword, verifyPassword, validatePasswordStrength, hashToken } from '@/lib/auth';
+import { logTeam, TEAM_COOKIE } from '@/lib/team-auth';
+import { cookies } from 'next/headers';
+import { hit } from '@/lib/ratelimit';
+export const POST = member(async (req, { me }) => {
+  const p = z.object({ current: z.string().min(1).max(200), next: z.string().min(1).max(200) }).safeParse(await req.json().catch(() => null)); if (!p.success) return fail('Invalid request.', 422);
+  if (!(await hit(`tpw:${me.id}`, 8, 900)).allowed) return fail('Too many attempts. Try again later.', 429);
+  const weak = validatePasswordStrength(p.data.next); if (weak) return fail(weak, 422, { fields: { next: weak } });
+  const a = await one<any>('SELECT password_hash FROM team_accounts WHERE id=$1', [me.id]);
+  if (!(await verifyPassword(p.data.current, a.password_hash))) return fail('Current password is incorrect.', 403, { fields: { current: 'Incorrect' } });
+  await query('UPDATE team_accounts SET password_hash=$1, updated_at=now() WHERE id=$2', [await hashPassword(p.data.next), me.id]);
+  const cur = (await cookies()).get(TEAM_COOKIE)?.value;
+  await query('DELETE FROM team_sessions WHERE account_id=$1 AND token_hash<>$2', [me.id, cur ? hashToken(cur) : '']);
+  await logTeam(me.id, 'member', 'password_changed');
+  return json({ ok: true });
+});

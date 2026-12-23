@@ -1,0 +1,20 @@
+/* Client portal theme. Scoped to .portal; gradients are used only here, as requested for the portal analytics cards. */
+.portal { --p-side:#151321; --p-bg:#F7F1E6; --p-card:#171426; --p-grad:#321047; --p-gold:#E7A23E; --p-ink:#191827; --p-mute:#A9A6B5; --p-ok:#36C779; --p-warn:#F0AD45; --p-bad:#E35B63;
+  background: var(--p-bg); color: var(--p-ink); min-height: 100vh; }
+.portal .p-dark { background: linear-gradient(150deg, #171426 0%, #231338 55%, #321047 100%); color:#fff; border:1px solid rgba(255,255,255,.08); border-radius:24px; box-shadow: 0 18px 40px -18px rgba(23,20,38,.55); }
+.portal .p-dark-solid { background: var(--p-card); color:#fff; border-radius:24px; box-shadow: 0 18px 40px -18px rgba(23,20,38,.55); }
+.portal .p-light { background:#fffaf2; border:1px solid rgba(25,24,39,.09); border-radius:20px; box-shadow: 0 10px 30px -18px rgba(25,24,39,.35); }
+.portal .p-chip { background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.09); border-radius:16px; }
+.portal .p-lift { transition: transform .2s ease, box-shadow .2s ease; }
+.portal .p-lift:hover { transform: translateY(-3px); box-shadow: 0 24px 44px -20px rgba(23,20,38,.6); }
+.portal .p-skel { background: linear-gradient(90deg, rgba(25,24,39,.06) 25%, rgba(25,24,39,.12) 50%, rgba(25,24,39,.06) 75%); background-size: 200% 100%; animation: pskel 1.3s linear infinite; border-radius: 12px; }
+@keyframes pskel { to { background-position: -200% 0; } }
+.portal input, .portal select, .portal textarea { background:#fff; color:#191827; border:1px solid rgba(25,24,39,.18); border-radius:12px; padding:.6rem .85rem; width:100%; font-size:.9rem; min-width:0; }
+.portal input:focus, .portal select:focus, .portal textarea:focus { outline:2px solid #E7A23E; outline-offset:1px; border-color:#E7A23E; }
+.portal input[type=checkbox] { width:auto; }
+.portal .p-btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; min-height:42px; padding:.55rem 1.1rem; border-radius:999px; font-weight:600; font-size:.875rem; background:var(--p-gold); color:#191827; transition: transform .15s ease, filter .15s ease; }
+.portal .p-btn:hover { filter:brightness(1.06); } .portal .p-btn:active { transform:scale(.97); } .portal .p-btn:disabled { opacity:.55; cursor:not-allowed; }
+.portal .p-btn-ghost { background:transparent; border:1px solid rgba(255,255,255,.22); color:#fff; }
+.portal .p-btn-ink { background:#191827; color:#fff; border:0; }
+.portal .p-btn-line { background:transparent; border:1px solid rgba(25,24,39,.22); color:#191827; }
+@media (prefers-reduced-motion: reduce) { .portal .p-lift, .portal .p-btn { transition:none; } .portal .p-lift:hover { transform:none; } .portal .p-skel { animation:none; } }

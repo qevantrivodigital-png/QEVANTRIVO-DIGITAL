@@ -1,0 +1,1 @@
+export const FEATURE_ICONS = ['Sparkles', 'ShieldCheck', 'LayoutDashboard', 'CreditCard', 'BarChart3', 'Plug', 'Smartphone', 'Search', 'Lock', 'Zap', 'Database', 'Globe', 'Bot', 'Workflow', 'Code2', 'Layers', 'Users', 'Bell', 'FileText', 'Cloud'] as const;

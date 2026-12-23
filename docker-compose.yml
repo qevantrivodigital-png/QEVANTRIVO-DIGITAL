@@ -1,0 +1,12 @@
+# Optional: local PostgreSQL for development.  docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: qevantrivo
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: qevantrivo
+    ports: ["5432:5432"]
+    volumes: ["qv_pg:/var/lib/postgresql/data"]
+volumes:
+  qv_pg:
