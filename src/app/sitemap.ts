@@ -5,9 +5,10 @@ import { getServiceSlugs } from '@/lib/service-data';
 import { getPublishedPageSlugs } from '@/lib/cms';
 import { getSeoTools } from '@/lib/seo-center';
 import { hiddenLinks } from '@/lib/features';
+import { fallbackUnlessTransient } from '@/lib/db-errors';
 
 export const dynamic = 'force-dynamic';
-const rows = <T extends Record<string, any>>(sql: string) => query<T>(sql).catch(() => [] as T[]);
+const rows = <T extends Record<string, any>>(sql: string) => query<T>(sql).catch(fallbackUnlessTransient([] as T[]));
 
 /** Only public, indexable, published URLs. Drafts, noindex items and private areas are never listed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -17,11 +18,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     rows<{ slug: string; updated_at: string }>(`SELECT slug, updated_at FROM team_profiles WHERE published AND NOT seo_noindex ORDER BY sort_order`),
     rows<{ m: string | null }>(`SELECT max(updated_at) AS m FROM pricing_plans WHERE status='published'`),
     rows<{ m: string | null }>(`SELECT max(updated_at) AS m FROM offers WHERE status='published'`),
-    getPublishedPageSlugs().catch(() => [] as { slug: string; updated_at: string; noindex: boolean }[]),
+    getPublishedPageSlugs().catch(fallbackUnlessTransient([] as { slug: string; updated_at: string; noindex: boolean }[])),
   ]);
   const d = (v?: string | null) => (v ? new Date(v) : undefined);
   const e = (url: string, lastModified: Date | undefined, changeFrequency: 'weekly' | 'monthly' | 'yearly', priority: number) => ({ url, ...(lastModified ? { lastModified } : {}), changeFrequency, priority });
-  const ex = new Set([...(await getSeoTools().catch(() => ({ sitemap_exclude: [] as string[] }))).sitemap_exclude, ...(await hiddenLinks())]);
+  const ex = new Set([...(await getSeoTools().catch(fallbackUnlessTransient({ sitemap_exclude: [] as string[] }))).sitemap_exclude, ...(await hiddenLinks())]);
   const hidden = [...ex];
   const all = [
     e(abs('/'), undefined, 'weekly', 1),
