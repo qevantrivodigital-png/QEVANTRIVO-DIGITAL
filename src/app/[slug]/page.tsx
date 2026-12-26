@@ -4,6 +4,7 @@ import { countHit, findRedirect } from '@/lib/seo-center';
 import { PageView } from '@/components/site/cms/PageView';
 import { getPublishedPage, getPublishedPageSlugs } from '@/lib/cms';
 import { pageMeta, clip } from '@/lib/site';
+import { fallbackUnlessTransient } from '@/lib/db-errors';
 
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ slug: string }> };
@@ -11,9 +12,9 @@ type P = { params: Promise<{ slug: string }> };
 // Only slugs on the published list reach the database/cache, so random URLs cannot create cache entries.
 async function load(slug: string) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 80) return null;
-  const list = await getPublishedPageSlugs().catch(() => []);
+  const list = await getPublishedPageSlugs().catch(fallbackUnlessTransient([] as { slug: string }[]));
   if (!list.some((r) => r.slug === slug)) return null;
-  return getPublishedPage(slug).catch(() => null);
+  return getPublishedPage(slug).catch(fallbackUnlessTransient(null));
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {

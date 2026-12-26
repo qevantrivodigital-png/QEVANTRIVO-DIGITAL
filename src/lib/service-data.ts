@@ -2,6 +2,7 @@ import { query } from './db';
 import { SERVICES } from './constants';
 import { SERVICE_SEO, type ServiceSeo } from './service-seo';
 import { cachedPublic } from './cache';
+import { isTransientDbError } from './db-errors';
 
 const COLS = `slug,title,description,visible,seo_title,seo_description,seo_keywords,seo_noindex,category,long_description,features,benefits,technologies,pricing_note,delivery_timeline,image_id,faq,cta_label,cta_href,show_on_home,in_navigation,builtin`;
 const load = (slug: string) => cachedPublic(`service-${slug}`, async () => (await query<any>(`SELECT ${COLS} FROM services WHERE slug=$1`, [slug]))[0] ?? null, 120)();
@@ -33,5 +34,5 @@ export function serviceCopy(s: any): ServiceSeo {
   } as ServiceSeo;
 }
 export async function getServiceSlugs() {
-  try { return await query<{ slug: string }>('SELECT slug FROM services WHERE visible AND NOT seo_noindex ORDER BY sort_order, slug'); } catch { return SERVICES.map((s) => ({ slug: s.slug })); }
+  try { return await query<{ slug: string }>('SELECT slug FROM services WHERE visible AND NOT seo_noindex ORDER BY sort_order, slug'); } catch (e) { if (isTransientDbError(e)) throw e; return SERVICES.map((s) => ({ slug: s.slug })); }
 }

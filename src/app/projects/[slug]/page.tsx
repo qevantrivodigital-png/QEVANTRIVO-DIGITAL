@@ -8,12 +8,13 @@ import { RegistrationPanel } from '@/components/site/RegistrationPanel';
 import { ViewPing } from '@/components/site/ViewPing';
 import { getProjectBySlug } from '@/lib/showcase-data';
 import { getPublicData } from '@/lib/public-data';
+import { fallbackUnlessTransient } from '@/lib/db-errors';
 import { JsonLd, breadcrumbLd } from '@/components/site/JsonLd';
 import { SITE, SITE_NAME, abs, fillDesc, pageMeta } from '@/lib/site';
 
 export const revalidate = 60;
 type P = { params: Promise<{ slug: string }> };
-const get = (slug: string) => (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) ? getProjectBySlug(slug).catch(() => null) : Promise.resolve(null));
+const get = (slug: string) => (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) ? getProjectBySlug(slug).catch(fallbackUnlessTransient(null)) : Promise.resolve(null));
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const p = await get((await params).slug);

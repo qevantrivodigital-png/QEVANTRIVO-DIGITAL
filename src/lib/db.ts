@@ -6,8 +6,19 @@ declare global {
   var __pgPool: Pool | undefined;
 }
 
+/**
+ * Serverless hosts (Vercel/Netlify) start many instances at once, and every instance keeps its own pool. A pool of 10 per instance
+ * quickly exhausts the database pooler's client limit (Supabase session mode allows only ~15 -> "EMAXCONNSESSION").
+ * So on serverless we keep each instance small and release idle connections fast. Override with PG_POOL_MAX if needed.
+ */
+const SERVERLESS = !!(process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
+function poolMax() {
+  const n = Number(process.env.PG_POOL_MAX);
+  if (Number.isInteger(n) && n >= 1 && n <= 50) return n;
+  return SERVERLESS ? 2 : 10;
+}
 function createPool() {
-  return new Pool({ ...pgConfig(), max: 10, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 10_000 });
+  return new Pool({ ...pgConfig(), max: poolMax(), idleTimeoutMillis: SERVERLESS ? 5_000 : 30_000, connectionTimeoutMillis: 10_000, allowExitOnIdle: SERVERLESS });
 }
 
 export function pool(): Pool {

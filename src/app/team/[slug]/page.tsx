@@ -9,12 +9,13 @@ import { MemberCard } from '@/components/site/Team';
 import { Footer } from '@/components/site/Footer';
 import { JsonLd, breadcrumbLd } from '@/components/site/JsonLd';
 import { SITE, SITE_NAME, abs, fillDesc, pageMeta } from '@/lib/site';
+import { fallbackUnlessTransient } from '@/lib/db-errors';
 
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const m = await getTeamMember((await params).slug).catch(() => null);
+  const m = await getTeamMember((await params).slug).catch(fallbackUnlessTransient(null));
   if (!m) return { title: 'Profile not found', robots: { index: false, follow: false } };
   const desc = fillDesc(m.seo_description || m.short_bio || m.summary || `${m.full_name}, ${m.job_title}`, `${m.full_name} is ${m.job_title} at QEVANTRIVO.`);
   return pageMeta({ title: m.seo_title || `${m.full_name}, ${m.job_title}`, description: desc, path: `/team/${m.slug}`, image: m.photo_id ? `/api/media/${m.photo_id}` : null, imageAlt: m.photo_alt || m.full_name, type: 'profile', noindex: m.seo_noindex });
