@@ -14,6 +14,7 @@ import { getServicePage, serviceCopy } from '@/lib/service-data';
 import { query } from '@/lib/db';
 import { listProjects } from '@/lib/showcase-data';
 import { SITE, SITE_NAME, abs, clip, pageMeta } from '@/lib/site';
+import { withEntitySeo } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';  // data is cached per service and refreshed instantly when an admin edits it
 type P = { params: Promise<{ slug: string }> };
@@ -23,7 +24,7 @@ const STEPS = [['Discovery', "We learn your goals, users and constraints."], ['P
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const slug = (await params).slug; const s = await getServicePage(slug); const c = s ? serviceCopy(s) : null;
   if (!s || !c) return { title: 'Service not found', robots: { index: false, follow: false } };
-  return pageMeta({ title: s.seo_title || c.metaTitle, description: clip(s.seo_description || c.metaDescription, 180), path: `/services/${slug}`, keywords: kw(s.seo_keywords).length ? kw(s.seo_keywords) : c.keywords, noindex: s.seo_noindex });
+  return withEntitySeo('service', slug, pageMeta({ title: s.seo_title || c.metaTitle, description: clip(s.seo_description || c.metaDescription, 180), path: `/services/${slug}`, keywords: kw(s.seo_keywords).length ? kw(s.seo_keywords) : c.keywords, noindex: s.seo_noindex }));
 }
 
 export default async function ServicePage({ params }: P) {

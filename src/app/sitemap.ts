@@ -6,6 +6,7 @@ import { getPublishedPageSlugs } from '@/lib/cms';
 import { getSeoTools } from '@/lib/seo-center';
 import { hiddenLinks } from '@/lib/features';
 import { fallbackUnlessTransient } from '@/lib/db-errors';
+import { entityNoindexPaths } from '@/lib/seo-entities';
 
 export const dynamic = 'force-dynamic';
 const rows = <T extends Record<string, any>>(sql: string) => query<T>(sql).catch(fallbackUnlessTransient([] as T[]));
@@ -22,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   const d = (v?: string | null) => (v ? new Date(v) : undefined);
   const e = (url: string, lastModified: Date | undefined, changeFrequency: 'weekly' | 'monthly' | 'yearly', priority: number) => ({ url, ...(lastModified ? { lastModified } : {}), changeFrequency, priority });
-  const ex = new Set([...(await getSeoTools().catch(fallbackUnlessTransient({ sitemap_exclude: [] as string[] }))).sitemap_exclude, ...(await hiddenLinks())]);
+  const ex = new Set([...(await getSeoTools().catch(fallbackUnlessTransient({ sitemap_exclude: [] as string[] }))).sitemap_exclude, ...(await hiddenLinks()), ...(await entityNoindexPaths())]);
   const hidden = [...ex];
   const all = [
     e(abs('/'), undefined, 'weekly', 1),

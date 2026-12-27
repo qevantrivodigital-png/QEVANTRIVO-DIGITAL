@@ -9,6 +9,7 @@ import { ViewPing } from '@/components/site/ViewPing';
 import { getProjectBySlug } from '@/lib/showcase-data';
 import { getPublicData } from '@/lib/public-data';
 import { fallbackUnlessTransient } from '@/lib/db-errors';
+import { withEntitySeo } from '@/lib/seo';
 import { JsonLd, breadcrumbLd } from '@/components/site/JsonLd';
 import { SITE, SITE_NAME, abs, fillDesc, pageMeta } from '@/lib/site';
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const desc = fillDesc(p.seo_description || p.short_description || p.description || p.title, `${p.category_title ?? 'Digital'} project by QEVANTRIVO.`);
   const img = p.seo_og_image_id || p.cover_image_id || p.thumb_image_id;
   const kws = p.seo_keywords ? p.seo_keywords.split(',').map((x: string) => x.trim()).filter(Boolean) : ([p.category_title, ...p.techs, p.project_type].filter(Boolean) as string[]);
-  return pageMeta({ title: p.seo_title || p.title, description: desc, path: `/projects/${p.slug}`, canonical: p.seo_canonical, image: img ? `/api/media/${img}` : null, imageAlt: p.title, type: 'article', noindex: p.seo_noindex, keywords: kws });
+  return withEntitySeo('project', p.id, pageMeta({ title: p.seo_title || p.title, description: desc, path: `/projects/${p.slug}`, canonical: p.seo_canonical, image: img ? `/api/media/${img}` : null, imageAlt: p.title, type: 'article', noindex: p.seo_noindex, keywords: kws }));
 }
 
 export default async function ProjectPage({ params }: P) {

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, ExternalLink } from 'lucide-react';
 import { PageHeader, Card, useData, ErrorBox, Skeleton, Field, inputCls, btnPrimary, run } from '@/components/admin/ui';
 import { api } from '@/lib/client';
+import { EntitySeo } from '@/components/admin/EntitySeo';
 
 const Count = ({ v = '', max, ideal }: { v?: string; max: number; ideal?: [number, number] }) => {
   const n = v.length; const ok = ideal ? n >= ideal[0] && n <= ideal[1] : n > 0;
@@ -39,6 +40,7 @@ export default function Seo() {
             </div>
           </Card>); })}
       </div>
+      <EntitySeo />
     </>
   );
 }
