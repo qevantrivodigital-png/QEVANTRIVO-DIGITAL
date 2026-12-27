@@ -13,9 +13,7 @@ const seoCached = cachedPublic('seo-settings', () => readSetting<SeoSettings>('s
 export const getSeoSettings = (): Promise<SeoSettings> => seoCached().catch(() => ({} as SeoSettings));
 
 /** Overrides only the fields the admin filled in; everything else keeps the built-in metadata. */
-export async function seoOverrides(key: string): Promise<Metadata> {
-  let e: SeoEntry = {};
-  try { e = (await getSeoSettings())[key] ?? {}; } catch {}
+export function entryToMetadata(e: SeoEntry): Metadata {
   const m: Metadata = {};
   if (e.title) m.title = { absolute: e.title };
   if (e.description) m.description = e.description;
@@ -24,9 +22,30 @@ export async function seoOverrides(key: string): Promise<Metadata> {
   if (e.og_title || e.og_description || e.og_image_id) m.openGraph = { ...(e.og_title ? { title: e.og_title } : {}), ...(e.og_description ? { description: e.og_description } : {}), ...(e.og_image_id ? { images: [`/api/media/${e.og_image_id}`] } : {}) };
   return m;
 }
+export async function seoOverrides(key: string): Promise<Metadata> {
+  let e: SeoEntry = {};
+  try { e = (await getSeoSettings())[key] ?? {}; } catch {}
+  return entryToMetadata(e);
+}
+
+function mergeSeo(base: Metadata, o: Metadata): Metadata {
+  return { ...base, ...o, openGraph: { ...(base.openGraph as object), ...(o.openGraph as object) } as Metadata['openGraph'], twitter: { ...(base.twitter as object), ...(o.openGraph ? { title: (o.openGraph as any).title ?? (base.twitter as any)?.title, description: (o.openGraph as any).description ?? (base.twitter as any)?.description } : {}) } as Metadata['twitter'] };
+}
 
 /** Built-in metadata first, then only the fields the admin filled in on the SEO Management page. */
 export async function withSeo(key: string, base: Metadata): Promise<Metadata> {
-  const o = await seoOverrides(key);
-  return { ...base, ...o, openGraph: { ...(base.openGraph as object), ...(o.openGraph as object) } as Metadata['openGraph'], twitter: { ...(base.twitter as object), ...(o.openGraph ? { title: (o.openGraph as any).title ?? (base.twitter as any)?.title, description: (o.openGraph as any).description ?? (base.twitter as any)?.description } : {}) } as Metadata['twitter'] };
+  return mergeSeo(base, await seoOverrides(key));
+}
+
+/**
+ * Per-record overrides for services, team profiles, projects and CMS pages (edited on Admin > SEO Management).
+ * Stored in the existing `settings` table under the key `seo_entities`, keyed like `service:web-development`, `team:12`, `project:5`, `page:3`.
+ * Only the fields the admin filled in replace the page's own metadata; no database schema change is involved.
+ */
+export type EntityType = 'service' | 'team' | 'project' | 'page';
+const entitiesCached = cachedPublic('seo-entities', () => readSetting<Record<string, SeoEntry>>('seo_entities', {}), 120);
+export const getEntitySeo = (): Promise<Record<string, SeoEntry>> => entitiesCached().catch(() => ({} as Record<string, SeoEntry>));
+export async function withEntitySeo(type: EntityType, id: string | number, base: Metadata): Promise<Metadata> {
+  let e: SeoEntry | undefined; try { e = (await getEntitySeo())[`${type}:${id}`]; } catch {}
+  return e ? mergeSeo(base, entryToMetadata(e)) : base;
 }
